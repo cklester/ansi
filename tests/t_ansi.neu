@@ -1,0 +1,66 @@
+-- Run it with: neu tests/t_ansi.neu
+include std/os.e
+include std/unittest.e
+include ../ansi.e
+
+function shown(sequence text) -- ESC as ^
+	for i, c in text do
+		if c = 27 then
+			text[i] = '^'
+		end if
+	end for
+	return text
+end function
+
+ansi:enable(0)
+test_equal("off", "hi", ansi:red("hi"))
+test_equal("off, enabled()", 0, ansi:enabled())
+ansi:enable(1)
+test_equal("on, enabled()", 1, ansi:enabled())
+test_equal("red", "^[31mhi^[39m", shown(ansi:red("hi")))
+test_equal("all short ones", {"^[32mx^[39m", "^[33mx^[39m", "^[34mx^[39m", "^[35mx^[39m", "^[36mx^[39m", "^[90mx^[39m",
+	"^[1mx^[22m", "^[2mx^[22m", "^[3mx^[23m", "^[4mx^[24m"},
+	{shown(green("x")), shown(yellow("x")), shown(blue("x")), shown(magenta("x")), shown(cyan("x")), shown(gray("x")),
+	shown(bold("x")), shown(dim("x")), shown(italic("x")), shown(underline("x"))})
+test_equal("several", "^[1m^[31m^[43mhi^[49m^[39m^[22m", shown(ansi:style("hi", "bold red on yellow")))
+test_equal("bright", "^[91m^[104mhi^[49m^[39m", shown(ansi:style("hi", "bright red on bright blue")))
+test_equal("gray behind", "^[100mhi^[49m", shown(ansi:style("hi", "on grey")))
+test_equal("empty text", "", ansi:red(""))
+test_equal("no style", "hi", ansi:style("hi", ""))
+test_equal("one in another", "^[31ma^[34mb^[39m^[31mc^[39m", shown(ansi:red("a" & ansi:blue("b") & "c")))
+test_equal("two different ones", "^[31ma^[1mb^[22mc^[39m", shown(ansi:red("a" & ansi:bold("b") & "c")))
+test_equal("any colour", 1, find(shown(ansi:style("x", "#ff8800")), {"^[38;2;255;136;0mx^[39m", "^[38;5;214mx^[39m", "^[38;5;208mx^[39m"}) > 0)
+test_equal("any colour behind", "x", ansi:strip(ansi:style("x", "on #FF8800")))
+test_true("the result is a string", string(ansi:red("hi")))
+
+procedure wrong(sequence words)
+	integer caught = 0
+	for i = 0 to 1 do
+		ansi:enable(i)
+		try
+			sequence ignored = ansi:style("x", words)
+		catch e
+			caught += 1
+		end try
+	end for
+	test_equal("wrong: " & words, 2, caught)
+end procedure
+wrong("rad")
+wrong("on")
+wrong("on bold")
+wrong("bright")
+wrong("bright bold")
+wrong("#ff88")
+wrong("#gg0000")
+
+test_equal("strip", "abc", ansi:strip(ansi:red("a" & ansi:style("b", "bold #123456") & "c")))
+test_equal("strip nothing", "abc", ansi:strip("abc"))
+test_equal("strip other codes", "ab", ansi:strip("a" & 27 & "[2K" & 27 & "[?25lb"))
+test_equal("strip, not a code", {"a" & 27, 27 & "[1", 27 & 27 & "x"},
+	{ansi:strip("a" & 27), ansi:strip(27 & "[1"), ansi:strip(27 & 27 & "x")})
+test_equal("width", {3, 3, 4, 3, 0}, {ansi:width("abc"), ansi:width(ansi:red("abc")), ansi:width("中文"), ansi:width("été"), ansi:width("")})
+test_equal("width, a separate accent", 1, ansi:width("e" & #301))
+test_equal("pad", {"ab   ", "   ab", " ab  ", "abcdef"},
+	{ansi:pad("ab", 5), ansi:pad("ab", 5, 'r'), ansi:pad("ab", 5, 'c'), ansi:pad("abcdef", 5)})
+test_equal("pad with a style", 6, ansi:width(ansi:pad(ansi:bold("中"), 6)))
+test_report()

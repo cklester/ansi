@@ -1,0 +1,7 @@
+{
+    "name": "ansi",
+    "about": "Colours and styles for text in the terminal",
+    "licence": "MIT",
+    "neuphoria": "1.0",
+    "packages": {}
+}
