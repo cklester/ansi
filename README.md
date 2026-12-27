@@ -46,6 +46,9 @@ have them in a file too.
 
 On Windows it needs Windows 10 or later.
 
+See it in use: [view_csv](https://github.com/cklester/view_csv) shows a CSV file as a table in the
+terminal.
+
 To run the tests: `neu tests/t_ansi.neu`
 
 MIT licence.
