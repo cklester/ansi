@@ -7,7 +7,7 @@ Colours and styles for text in the terminal. It is a package for
 neupkg add cklester/ansi
 ```
 
-`neupkg` comes with Neuphoria from the first release after 1.0.0-alpha.2.
+`neupkg` comes with Neuphoria from 1.0.0-alpha.3 on.
 
 ```euphoria
 include ansi/ansi.e
